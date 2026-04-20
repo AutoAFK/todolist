@@ -1,0 +1,59 @@
+import { EventHandler, Events } from "../EventHandler/EventHandler.js";
+import Project from "../Project/Project.js";
+import Todo from "./Todo.js";
+
+class TodoManager {
+  constructor() {
+    this.projects = new Map();
+    const defaultProject = new Project("default");
+    this.projects.set(defaultProject.id, defaultProject);
+    this.currentProject = defaultProject;
+  }
+
+  createProject(name) {
+    const project = new Project(name);
+    this.projects.set(project.id, project);
+    this.currentProject = project;
+    EventHandler.Notify(Events.ProjectChange, this.currentProject);
+  }
+
+  deleteProject(projectId) {
+    this.projects.delete(projectId);
+
+    if (this.currentProject.id === projectId) {
+      const firstProject = this.projects.values().next().value;
+      this.currentProject = firstProject || null;
+      EventHandler.Notify(Events.ProjectChange, this.currentProject);
+    }
+  }
+
+  getCurrentProject() {
+    return this.currentProject;
+  }
+
+  addTodo(title, description, dueDate) {
+    const newTodo = new Todo(title, description, dueDate);
+    this.currentProject.addTodo(newTodo);
+    EventHandler.Notify(Events.AddTodo, newTodo);
+  }
+
+  deleteTodo(projectId, todoId) {
+    const project = this.projects.get(projectId);
+    if (project) {
+      project.deleteTodo(todoId);
+      EventHandler.Notify(Events.RemoveTodo, { projectId, todoId });
+    }
+  }
+
+  updateTodo(projectId, todoId, updates) {
+    const project = this.projects.get(projectId);
+    if (project) {
+      project.updateTodo(todoId, updates);
+      EventHandler.Notify(Events.TodoChange, { projectId, todoId });
+    }
+  }
+}
+
+const todoManager = new TodoManager();
+
+export default todoManager;
