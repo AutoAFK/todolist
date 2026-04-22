@@ -21,6 +21,9 @@ export default class Project{
     Object.assign(todo,safeUpdates);
   }
   
+  /**
+   * @returns {Array<Todo>}
+   */
   getAllTodos(){
     return Array.from(this.todos.values());
   }
