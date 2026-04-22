@@ -3,11 +3,14 @@ import Project from "../Project/Project.js";
 import Todo from "./Todo.js";
 
 class TodoManager {
+  #defaultProjectId; 
+
   constructor() {
     this.projects = new Map();
     const defaultProject = new Project("default");
     this.projects.set(defaultProject.id, defaultProject);
     this.currentProject = defaultProject;
+    this.#defaultProjectId = defaultProject.id;
   }
 
   createProject(name) {
@@ -15,9 +18,11 @@ class TodoManager {
     this.projects.set(project.id, project);
     this.currentProject = project;
     EventHandler.Notify(Events.ProjectChange, this.currentProject);
+    return project.id;
   }
 
   deleteProject(projectId) {
+    if(projectId === this.#defaultProjectId) return;
     this.projects.delete(projectId);
 
     if (this.currentProject.id === projectId) {
@@ -51,6 +56,19 @@ class TodoManager {
       project.updateTodo(todoId, updates);
       EventHandler.Notify(Events.TodoChange, { projectId, todoId });
     }
+  }
+
+  displayTodos(){
+    const todos = this.currentProject.getAllTodos();
+    todos.forEach(todo => {
+      console.table({
+        ID: todo.id,
+        TITLE: todo.title,
+        DESCRIPTION: todo.description,
+        DUEDATE: todo.dueDate,
+        STATUS: todo.status,
+      })
+    })
   }
 }
 
